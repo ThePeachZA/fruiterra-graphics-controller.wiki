@@ -1,24 +1,40 @@
 # Overlays in OBS
 
-The app serves seven plain HTML overlays. Each one is a separate OBS Browser
-Source at **1920×1080** with a transparent background.
+The app serves nine plain HTML match overlays plus a standalone timer overlay.
+Each one is a separate OBS Browser Source at **1920×1080** with a transparent
+background.
 
-## The seven overlays
+## The nine match overlays
 
 Replace `<base>` with the **Base URL** shown on the **Overlay** page. The
 default is `http://127.0.0.1:3001`.
 
 | Overlay | URL | What it shows |
 |---|---|---|
-| Game overlay | `<base>/overlays/game-overlay.html` | Score, team names, title, subtitle, current map, first-to and side indicators |
-| Map select | `<base>/overlays/map-select.html` | The map picks and who chose each map |
-| Hero bans | `<base>/overlays/hero-bans.html` | The banned hero for each team on each map |
-| Map pool | `<base>/overlays/map-pool.html` | The map pool in the order set on the Map Pool tab |
+| Game overlay | `<base>/overlays/game-overlay.html` | Score, team names, title, subtitle, current map, first-to and side indicators. The team logo sits on the outer end of each bar and the ban block next to the score. Turn on **Team abbreviations** in Match Controller → Config to show the short team tag instead of the full name |
+| Map select | `<base>/overlays/map-select.html` | The map picks and who chose each map, with the banned heroes inside the map image |
+| Hero bans | `<base>/overlays/hero-bans.html` | The banned heroes for the selected map as two full-bleed halves: the hero art fills the screen, the team logo sits in a hexagonal badge in the outer top corner, the role badge and the hero name sit over the lower half of the art, and the ban order is written in the team colour underneath. A faint honeycomb wall sits behind the hero and along the outer edge of each half, and the banner between the halves carries both team colours |
+| Map pool | `<base>/overlays/map-pool.html` | The map pool in the order set on the Map Pool tab. Each game-mode column enters on its own beat, and a picked map is greyscale with an accent glow rising from the bottom of the card |
 | Home team roster | `<base>/overlays/team-roster-home.html` | The home team's players, roles, portraits and heroes |
 | Away team roster | `<base>/overlays/team-roster-away.html` | The away team's players, roles, portraits and heroes |
-| Casters row | `<base>/overlays/row-casters.html` | The assigned casters, panel and their social handles |
+| Casters row | `<base>/overlays/row-casters.html` | The assigned casters and their social handles |
+| Hosts and analysts row | `<base>/overlays/row-hosts.html` | The host and the analyst panel |
+| Interview row | `<base>/overlays/row-interviews.html` | The interviewer and the guest |
 
-The **Overlay** page lists the same URLs with a **Copy URL** button for each.
+The timer is a separate plain source: `<base>/overlays/timer.html`. It shows the
+last broadcast timer value with the sent alignment, leading-zeroes and
+show-hours settings. With **Show hours** off, hours are added to the minutes
+(`01:12:00` appears as `72:00`). It is not part of the auto-overlay scene list;
+add it as its own Browser Source.
+
+## Change the theme
+
+Match Controller → Config → Overlay theme switches every bundled overlay
+between **Night Broadcast** (dark) and **Light**. The change reaches the
+overlays live, so the OBS Browser Source picks it up without a reload. You can
+also import a JSON theme file to override individual colour tokens.
+
+The **Overlay** page lists the same match-overlay URLs with a **Copy URL** button for each.
 URLs are hidden by default; select **Show URLs** to reveal them and **Hide
 URLs** to hide them again.
 
@@ -112,8 +128,10 @@ A page served by the app uses its own origin automatically.
 Third-party overlays receive the same messages as the bundled ones. This
 includes `matchTimer` ticks and the start, pause and reset actions.
 
-The timer is **control-only** in version 1. There is no bundled timer overlay;
-use a third-party overlay if you need one on screen.
+The in-app timer remains the operator control. The bundled `timer.html` renders
+those ticks directly and does not run its own clock. Its **Show hours** setting
+is carried in each tick; turning it off folds hours into the minutes for display
+without changing the underlying broadcast values.
 
 For the WebSocket contract, message types, payload fields and a copyable
 listener, see [Custom overlays](Custom-Overlays).
@@ -124,7 +142,7 @@ You can override a single overlay file:
 
 1. Open **Settings → Overlay overrides** and note the **Overlays folder**, or
    select **Open overlays folder**.
-2. Copy one of the seven HTML files into that folder, keeping the same name.
+2. Copy one of the nine HTML files into that folder, keeping the same name.
 3. Edit the copy.
 4. Reload the Browser Source in OBS.
 
